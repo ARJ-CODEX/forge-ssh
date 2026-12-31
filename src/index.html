@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>FORGE SSH</title>
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" title="Menu">☰</button>
+  <img class="brand-icon" src="../assets/icon-64.png" alt="">
+  <div class="brand-text"><h1>FORGE SSH</h1><p id="statusLine">SSH connection manager & config editor — no passwords stored</p></div>
+  
+</header>
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+  <div class="drawer-head"><img class="brand-icon" src="../assets/icon-64.png" alt=""><strong>FORGE SSH</strong>
+  <button id="drawerClose" class="icon-btn" aria-label="Close menu">✕</button></div>
+  <nav class="drawer-nav"><button data-view="hosts" class="nav-item is-active">Hosts</button><button data-view="guide" class="nav-item">Guide</button></nav>
+  <div class="arj-menu-foot"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></div>
+</aside>
+<main id="main">
+
+<section id="view-hosts" class="view is-active" aria-label="SSH hosts">
+  <div class="toolbar">
+    <span id="configInfo" class="muted grow" role="status">Loading SSH config…</span>
+    <button id="pickBtn" class="btn btn-ghost">Open other config…</button>
+    <button id="reloadBtn" class="btn btn-ghost">Reload</button>
+  </div>
+  <div class="banner warn">FORGE SSH edits connection settings only. It never asks for,
+    stores, or writes passwords — use key-based authentication.</div>
+  <div class="form-row">
+    <div class="grow col-narrow">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search hosts…" aria-label="Search hosts" class="grow">
+        <button id="addBtn" class="btn btn-gold">Add host</button>
+      </div>
+      <div id="hostList" class="card-list" aria-label="Hosts"></div>
+    </div>
+    <div class="grow col-wide">
+      <div class="panel" id="editorPanel">
+        <h3 id="editorTitle">Select a host</h3>
+        <div class="form-row">
+          <label>Alias (Host)<input id="fAlias" maxlength="64"></label>
+          <label>HostName<input id="fHostName" placeholder="server.example.com"></label>
+        </div>
+        <div class="form-row">
+          <label>User<input id="fUser" placeholder="deploy"></label>
+          <label>Port<input id="fPort" type="text" inputmode="numeric" placeholder="22"></label>
+          <label>IdentityFile<input id="fIdentityFile" class="mono" placeholder="~/.ssh/id_ed25519"></label>
+        </div>
+        <div class="form-row">
+          <label>ProxyJump<input id="fProxyJump" placeholder="bastion"></label>
+          <label>ForwardAgent
+            <select id="fForwardAgent"><option value="">(default)</option><option>no</option><option>yes</option><option>ask</option><option>confirm</option></select></label>
+          <label>ServerAliveInterval (s)<input id="fServerAliveInterval" type="text" inputmode="numeric" placeholder="60"></label>
+        </div>
+        <div class="form-row">
+          <label>ConnectTimeout (s)<input id="fConnectTimeout" type="text" inputmode="numeric" placeholder="10"></label>
+          <label>StrictHostKeyChecking
+            <select id="fStrictHostKeyChecking"><option value="">(default)</option><option>yes</option><option>accept-new</option><option>ask</option><option>no</option><option>off</option></select></label>
+          <label>IdentitiesOnly
+            <select id="fIdentitiesOnly"><option value="">(default)</option><option>yes</option><option>no</option><option>ask</option><option>confirm</option></select></label>
+        </div>
+        <p id="dupWarning" class="muted small"></p>
+        <div class="toolbar">
+          <button id="applyBtn" class="btn">Apply changes</button>
+          <button id="saveBtn" class="btn btn-gold">Save config (with backup)</button>
+        </div>
+        <div class="toolbar">
+          <button id="copyCmdBtn" class="btn btn-ghost">Copy ssh command</button>
+          <button id="effectiveBtn" class="btn btn-ghost">Show effective config (ssh -G)</button>
+          <button id="duplicateBtn" class="btn btn-ghost">Duplicate</button>
+          <button id="deleteBtn" class="btn btn-danger">Delete host</button>
+        </div>
+        <pre id="effectiveOut" class="mono" hidden></pre>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Raw config</h3>
+    <p class="muted small">Comments, Match blocks, Include lines and unknown options are
+      preserved exactly. Editing here and pressing Apply raw replaces the document after validation.</p>
+    <label>Config text<textarea id="rawText" rows="12" class="mono" spellcheck="false"></textarea></label>
+    <div class="toolbar mt10">
+      <button id="applyRawBtn" class="btn btn-ghost">Apply raw text</button>
+      <span id="dirtyLine" class="muted grow"></span>
+    </div>
+  </div>
+</section>
+
+<section id="view-guide" class="view guide" aria-label="Guide">
+<h2>Guide</h2>
+<p>FORGE SSH edits <code>~/.ssh/config</code> connection settings only — passwords are never asked for, stored or written; use key-based authentication.</p><p>Edit alias, HostName, User, Port, IdentityFile, ProxyJump and more per host; add, duplicate, rename, delete and search hosts. Copy the <code>ssh &lt;alias&gt;</code> command, or view the effective config via <code>ssh -G</code> (no connection is made).</p><p>Comments, Match blocks and Include lines are preserved. Every save writes a timestamped backup first, writes atomically with 0600 permissions, and is refused if the file changed on disk since loading. Option names and enumerated values are case-insensitive, so existing lines in any casing are recognised and kept on save, never silently deleted; a Password line or a line switching password authentication on is refused.</p>
+</section>
+</main>
+<footer class="arj-footer"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></footer>
+<script src="core.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

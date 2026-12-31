@@ -1,0 +1,45 @@
+{
+  "author": {
+    "email": "arj.codex@gmail.com",
+    "name": "A.R.J"
+  },
+  "build": {
+    "afterPack": "scripts/after-pack.js",
+    "appId": "dev.arj.forge-ssh",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "assets/icon-*.png",
+      "assets/arj-*.webp",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Utility",
+      "icon": "assets/icon-512.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "productName": "FORGE SSH"
+  },
+  "description": "FORGE SSH: SSH connection manager and ~/.ssh/config editor for Linux. Key-based only, no password storage.",
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^24.13.3"
+  },
+  "homepage": "https://arj-apps.pages.dev",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "main.js",
+  "name": "forge-ssh",
+  "private": true,
+  "scripts": {
+    "dist:linux": "umask 022 && electron-builder --linux AppImage deb",
+    "icons": "python3 scripts/generate-icons.py",
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "test:smoke": "FORGE_SSH_SMOKE=1 xvfb-run -a electron . --no-sandbox --disable-gpu"
+  },
+  "version": "1.0.0"
+}
